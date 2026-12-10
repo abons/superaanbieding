@@ -41,10 +41,10 @@ function nieuwsteInvoer() {
 }
 
 // Aantal stuks waarvoor de stickerprijs geldt.
-function deler(actie, geldtVoor) {
+export function deler(actie, geldtVoor) {
   const a = String(actie || '').toLowerCase();
   let m;
-  if ((m = a.match(/^(\d+)\+(\d+) gratis/))) return +m[1] + +m[2]; // 1+1, 2+1, 2+2, 2+3, 3+1 (W50) ...
+  if ((m = a.match(/^(\d+)\s*\+\s*(\d+)/))) return +m[1] + +m[2]; // 1+1, 2+1, 2+2, 2+3, 3+1 (W50) ...
   if (/^2e halve prijs/.test(a)) return 2;
   if ((m = a.match(/^(\d+) voor/))) return +m[1];
   return 1;
@@ -58,7 +58,7 @@ const CATS = [
   [/aardappel/i, 'Aardappelen'], [/frites/i, 'Diepvries aardappelproducten'], [/paprika/i, 'Paprika'],
   [/rundergehakt/i, 'Rundergehakt'], [/riblappen/i, 'Rundvlees'], [/kippenbouten|drumsticks/i, 'Kipdelen'],
   [/schnitzel/i, 'Schnitzel'], [/zalm|makreel/i, 'Vis (gerookt)'], [/^(?!.*salade).*tonijn/i, 'Vis (blik)'], [/worst|saucijzen/i, 'Worst'],
-  [/gehaktbal/i, 'Gehaktballen'], [/pasham|ontbijtspek|metworst|rosbief|kipfilet.*(italiaans|uiengehakt)/i, 'Vleeswaren'],
+  [/gehaktbal/i, 'Gehaktballen'], [/pasham|ontbijtspek|zeeuws spek|metworst|rosbief|kipfilet.*(italiaans|uiengehakt)/i, 'Vleeswaren'],
   [/pate/i, 'Pate'], [/salades?$|lunchsalade/i, 'Salades'], [/mieschotel|rijstschotel|italiaanse maaltijden|verspakket/i, 'Maaltijden'],
   [/geraspte.*kaas|geraspte jonge goudse/i, 'Geraspte kaas'], [/feta|plakken kaas|spanish cheese|\bbrie\b/i, 'Kaas'],
   [/yoghurt|vla$/i, 'Yoghurt'], [/kwark/i, 'Kwark'], [/alpro/i, 'Plantaardige drink'], [/becel/i, 'Margarine'],
@@ -70,7 +70,7 @@ const CATS = [
   [/soepgroenten|groenten|bloemkool|spinazie|witlof/i, 'Groenten'], [/lunchsalade/i, 'Salades'],
   [/chips|doritos|lay's/i, 'Chips'], [/m&m|maltesers|autodrop|skittles|oldtimers|digestives|verkade|nobo|chocolade/i, 'Snoep en koek'],
   [/kellogg/i, 'Ontbijtgranen'], [/bonne maman|broodbeleg/i, 'Broodbeleg'], [/olie|olio/i, 'Olie'],
-  [/mosterd|friteslijn|saus|ramen/i, 'Sauzen en maaltijdmakers'], [/kokosmelk|bouillon|vermicelli|soepstengels/i, 'Kruidenierswaren'],
+  [/(?<!honing-)mosterd|friteslijn|saus|ramen/i, 'Sauzen en maaltijdmakers'], [/kokosmelk|bouillon|vermicelli|soepstengels/i, 'Kruidenierswaren'],
   [/roomkaas/i, 'Roomkaas'], [/toiletpapier/i, 'Toiletpapier'], [/vaatwas/i, 'Vaatwastabletten'], [/ambi pur/i, 'Toiletblokken'],
   [/felix/i, 'Kattenvoer'], [/dove|rexona/i, 'Deodorant'], [/libresse|tena|yoni/i, 'Damesverzorging'], [/conditioner|shampoo/i, 'Haarverzorging'],
 ];

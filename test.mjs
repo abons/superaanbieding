@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beoordeel, inkort, leesWinkels, pakLock, LOCK_STALE_MS, MIN_VERHOUDING, MIN_VERHOUDING_FAMILIE, normEenheid, valideerProducten, FIXTURES_DAG } from './vergelijk.mjs';
-import { kiesInvoer, categorie as boonsCategorie } from './winkels/boons.mjs';
+import { kiesInvoer, categorie as boonsCategorie, deler as boonsDeler } from './winkels/boons.mjs';
 import { maakProduct as maakLidlProduct } from './winkels/lidl.mjs';
 import { isGratisCadeauZonderKorting } from './winkels/jumbo.mjs';
 import { maakProduct as maakAhProduct } from './winkels/ah.mjs';
@@ -331,6 +331,9 @@ assert.equal(boonsCategorie('Appelsientje, Dubbeldrank, Maaza en/of van de Boom 
 assert.equal(boonsCategorie('Hollandse Morgana appels'), 'Appels');
 assert.equal(boonsCategorie('Sheba Classiques, Finesse mousse, mini filets en/of sauce'), 'Kattenvoer');
 assert.equal(boonsCategorie('Princes tonijn in olijfolie, in zonnebloemolie en/of met groenten in pikante saus'), 'Vis (blik)');
+assert.equal(boonsCategorie('Zeeuws spek of kipfilet honing-mosterd, van onze versafdeling'), 'Vleeswaren'); // W50: 'mosterd' maakte er een saus van
+// Boon's deler: aantal stuks waarvoor de stickerprijs geldt (3+1 gratis kwam in W50; ook zonder 'gratis' of met spaties)
+for (const [actie, n] of [['1+1 gratis', 2], ['2+1 gratis', 3], ['2+3 gratis', 5], ['3+1 gratis', 4], ['1+1', 2], ['1 + 1 gratis', 2], ['2e halve prijs', 2], ['2 voor 5.00', 2], ['4 voor 1,65', 4], ['25% korting', 1], [null, 1]]) assert.equal(boonsDeler(actie), n, String(actie));
 assert.equal(boonsCategorie("g'woon Japanse bollenmix, Yamato mix, rice cookies"), 'Overig');
 assert.equal(boonsCategorie('Alledaags witte bollen en/of tarwebollen'), 'Brood en gebak');
 
