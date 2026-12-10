@@ -5,7 +5,7 @@
 //
 // Invoerformaat per product: { pagina, titel, merk, inhoud, gewichtGram|volumeMl (per stuk/eenheid waarop de sticker slaat),
 //   actie, prijs (stickerprijs voor prijsGeldtVoor), prijsGeldtVoor, normaalPrijs (voor dezelfde hoeveelheid), zeker, opmerking }.
-// Effectieve prijs per stuk: 1+1 gratis -> prijs/2, 2+1 -> /3, 2+2 -> /4, 2+3 -> /5, '2e halve prijs' -> /2, '<n> voor X' -> /n.
+// Effectieve prijs per stuk: '<a>+<b> gratis' -> prijs/(a+b) (1+1 -> /2, 2+1 -> /3, 3+1 -> /4 ...), '2e halve prijs' -> /2, '<n> voor X' -> /n.
 // normaalPrijs wordt door dezelfde deler gedeeld (hij geldt voor dezelfde hoeveelheid). Onzeker of zonder prijs: overgeslagen.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -44,10 +44,7 @@ function nieuwsteInvoer() {
 function deler(actie, geldtVoor) {
   const a = String(actie || '').toLowerCase();
   let m;
-  if (/^1\+1/.test(a)) return 2;
-  if (/^2\+1/.test(a)) return 3;
-  if (/^2\+2/.test(a)) return 4;
-  if (/^2\+3/.test(a)) return 5;
+  if ((m = a.match(/^(\d+)\+(\d+) gratis/))) return +m[1] + +m[2]; // 1+1, 2+1, 2+2, 2+3, 3+1 (W50) ...
   if (/^2e halve prijs/.test(a)) return 2;
   if ((m = a.match(/^(\d+) voor/))) return +m[1];
   return 1;
