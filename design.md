@@ -1,4 +1,4 @@
-# design — superaanbieding
+# design — aanbieding
 
 Index van besluiten; één notitie per besluit onder `docs/besluiten/`. Lees de regel, open de een of twee die je nodig hebt.
 

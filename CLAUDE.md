@@ -1,4 +1,4 @@
-# superaanbieding — signpost for a fresh session
+# aanbieding — signpost for a fresh session
 
 Local tool, plain Node 22 ES modules + one HTML page, no dependencies. Dutch UI. Same pattern as `growatt`.
 See `README.md` for use, `docs/contract.md` for the data format (the contract between collectors, merger and page),
