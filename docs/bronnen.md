@@ -11,7 +11,7 @@ Volgorde van gemak: **1 Aldi, 2 Jumbo, 3 Lidl, 4 Plus**. Alleen Plus heeft de br
 ## Voorwaarden en belasting van de bronnen (besluit 2026-10-11)
 
 - ⚠️ **Alle bronnen zijn onofficieel** (Aldi: de Next-data van de gewone pagina): de AH app-API (`api.ah.nl`, anoniem token, app-UA), Jumbo `api/graphql`
-  (met nagebootste `apollographql-client-*`-headers), Dirk GraphQL en Lidl `q/api/search` zijn geen gepubliceerde API's. De voorwaarden van die winkels
+  (met nagebootste `apollographql-client-*`-headers), Dirk GraphQL en `/api/offers/default`, en Lidl `q/api/search` zijn geen gepubliceerde API's. De voorwaarden van die winkels
   staan geautomatiseerd uitlezen van de site/app waarschijnlijk niet toe en kunnen het blokkeren (IP, token, headers); dit is niet per winkel nagelezen.
 - Daarom: alleen eigen gebruik (server op 127.0.0.1, tailscale, geen publieke pagina, geen herpublicatie van de data), geen omzeiling van
   bot-bescherming (Plus is daarom niet gedaan), `robots.txt` is per bron handmatig nagelezen (Boon's: `?offer=` niet gebruikt); de code controleert het niet zelf.

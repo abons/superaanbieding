@@ -1,15 +1,14 @@
 // Verzamelaar Dirk -> data/dirk.json (contract: docs/contract.md). Gebruik: node winkels/dirk.mjs
 //
-// Bron: https://web-gateway.dirk.nl/graphql (POST, JSON, User-Agent Mozilla/5.0), open, introspectie uit.
-// Schema achterhaald uit de Nuxt-bundel van www.dirk.nl (/_nuxt/BSpN6Jmb.js: queryobjecten) + SSR-payload
-// (__NUXT_DATA__ in https://www.dirk.nl/aanbiedingen). Winkel-id van de site: storeId 66 (Int).
+// Bronnen (aanbiedingen en referentie apart). Winkel-id van de site: storeId 66 (Int).
 //
-//  - Aanbiedingen: listOffers(department: Int, store: Int) { currentOffers { offerId headerText packaging offerPrice
-//      normalPrice textPriceSign image startDate endDate products { productId offerPrice normalPrice
-//      productInformation { headerText subText packaging image department webgroup brand } } } }
-//    `department` is een Int (1..18 komen voor, ids wijken af van listDepartments); zonder department: leeg.
-//    Een aanbieding kan meerdere producten hebben (smaken); wij maken een Product per product.
-//    normalPrice 0 = onbekend. textPriceSign is meestal "ACTIE_" en zegt niets over het mechanisme.
+//  - Aanbiedingen: GET https://www.dirk.nl/api/offers/default (JSON, de eigen API van de site; gevonden in de Nuxt-bundel).
+//      Secties { name, offers: [{ offerId, packagingDescription, actionPrice, imageFilename, disclaimerEndDate,
+//      articles: [{ productId, offerPrice, normalPrice, productInformation { headerText packaging image department
+//      webgroup brand } }] }] }. Een aanbieding kan meerdere producten hebben (smaken); wij maken een Product per product.
+//      offerPrice/normalPrice horen bij de packaging van het artikel (los/vers kan afwijken van actionPrice).
+//      normalPrice 0 = onbekend. De GraphQL-query listOffers bestaat sinds ~2026-11-30 niet meer (HTTP 400).
+//  - GraphQL voor de referentie: https://web-gateway.dirk.nl/graphql (POST, JSON, User-Agent Mozilla/5.0), introspectie uit.
 //  - Referentie: listDepartments { departments { id description webGroups { description webGroupId } } } en per webgroep
 //    listWebGroupProducts(webGroupId: Int) { productAssortment(storeId: 66) { productId normalPrice offerPrice endDate
 //      productInformation { ... } } }. De lijst bevat veel null's (niet in dit filiaal): weglaten.
@@ -49,6 +48,7 @@ async function gql(query, poging = 1) {
   }
 }
 
+const AANBIEDINGEN = 'https://www.dirk.nl/api/offers/default';
 const PI = 'headerText subText packaging image department webgroup brand';
 const r2 = n => Math.round(n * 100) / 100;
 const dag = s => (s ? String(s).slice(0, 10) : null);
@@ -101,27 +101,40 @@ function maakProduct(id, pi, prijs, normaal, einde, offerImg, aanbieding) {
   };
 }
 
+async function haalSecties(poging = 1) {
+  try {
+    const r = await fetch(AANBIEDINGEN, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(30_000) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json();
+    if (!Array.isArray(j)) throw new Error('aanbiedingen: geen lijst, structuur gewijzigd?');
+    return j;
+  } catch (e) {
+    if (poging >= 3) throw e;
+    await sleep(2000 * poging);
+    return haalSecties(poging + 1);
+  }
+}
+
 async function main() {
   const aanbiedingen = [];
   const inAanbieding = new Set();
   const gezien = new Set();
-  for (let d = 1; d <= 25; d++) {
-    const data = await gql(`{listOffers(department:${d},store:${STORE}){currentOffers{offerId headerText packaging offerPrice normalPrice image endDate products{productId offerPrice normalPrice productInformation{${PI}}}}}}`);
-    for (const o of data?.listOffers?.currentOffers || []) {
-      for (const p of o.products || []) {
+  for (const sectie of await haalSecties()) {
+    if (/kanskoopjes/i.test(sectie.name || '')) continue; // non-food restpartijen, geen weekaanbieding
+    for (const o of sectie.offers || []) {
+      for (const p of o.articles || []) {
         if (!p || !p.productInformation) continue;
         inAanbieding.add(p.productId);
         const sleutel = o.offerId + ':' + p.productId;
         if (gezien.has(sleutel)) continue;
         gezien.add(sleutel);
-        const prijs = p.offerPrice > 0 ? p.offerPrice : o.offerPrice;
+        const prijs = p.offerPrice > 0 ? p.offerPrice : o.actionPrice;
         if (!(prijs > 0)) continue;
-        const pr = maakProduct(p.productId, p.productInformation, prijs, p.normalPrice, o.endDate, o.image, true);
-        if (/op\s*=\s*op/i.test(o.packaging || '')) pr.mechanisme = [pr.mechanisme, 'op=op'].filter(Boolean).join(', ');
+        const pr = maakProduct(p.productId, p.productInformation, prijs, p.normalPrice, o.disclaimerEndDate, o.imageFilename, true);
+        if (/op\s*=\s*op/i.test(o.packagingDescription || '')) pr.mechanisme = [pr.mechanisme, 'op=op'].filter(Boolean).join(', ');
         aanbiedingen.push(pr);
       }
     }
-    await sleep(PAUZE);
   }
   const cats = new Set(aanbiedingen.map(a => a.categorie));
 
