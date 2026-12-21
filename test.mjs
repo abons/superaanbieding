@@ -348,4 +348,7 @@ assert.equal(lidl({}, { price: 1.5 }), null);
 lp = lidl({ price: 1.79, oldPrice: 2.15 }, { price: 1.5, oldPrice: 2.15 });
 assert.deepEqual([lp.prijs, lp.mechanisme], [1.79, '17% korting']);
 
+// W52: 'Mousserende' is geen mousse, trifle is een toetje.
+assert.equal(boonsCategorie('Mousserende wijnen of champagne'), 'Wijn'); assert.equal(boonsCategorie('Smaeckvol trifle aardbei'), 'Toetjes');
+
 console.log('test.mjs: alles ok');

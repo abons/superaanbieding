@@ -53,7 +53,7 @@ export function deler(actie, geldtVoor) {
 // Categorie uit de titel; eerste treffer wint. Namen zoveel mogelijk zoals AH/Dirk ze gebruiken.
 const CATS = [
   // Specifiek eerst: anders pakt 'aardbei' een toetje, 'snacks' dierenvoeding en 'dove' een gemengd verzorgingsblok.
-  [/sheba/i, 'Kattenvoer'], [/dierenvoeding|rosewood/i, 'Dierenvoeding'], [/rotterdamsche oude|milner|noord waarland/i, 'Kaas'], [/mousse|dessert/i, 'Toetjes'], [/andr[eé]lon.*axe|shampoo.*douche/i, 'Persoonlijke verzorging'],
+  [/sheba/i, 'Kattenvoer'], [/dierenvoeding|rosewood/i, 'Dierenvoeding'], [/rotterdamsche oude|milner|noord waarland/i, 'Kaas'], [/mousse(?!rend)|dessert|trifle/i, 'Toetjes'], [/andr[eé]lon.*axe|shampoo.*douche/i, 'Persoonlijke verzorging'],
   [/druiven/i, 'Druiven'], [/\bappels\b/i, 'Appels'], [/stoofperen|handperen|doyenne/i, 'Peren'], [/kiwi|aardbei/i, 'Fruit'],
   [/aardappel/i, 'Aardappelen'], [/frites/i, 'Diepvries aardappelproducten'], [/paprika/i, 'Paprika'],
   [/rundergehakt/i, 'Rundergehakt'], [/riblappen/i, 'Rundvlees'], [/kippenbouten|drumsticks/i, 'Kipdelen'],
