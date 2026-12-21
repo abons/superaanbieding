@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync, readdirSync, mkdirSync, copyFileSync, exis
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
-import { familieVan, familieNaam, STUK_FAMILIES, STUK_CATEGORIE_FAMILIES, GEEN_TERUGVAL } from './familie.mjs';
+import { familieVan, familieNaam, STUK_FAMILIES, STUK_CATEGORIE_FAMILIES, GEEN_TERUGVAL, soortVan } from './familie.mjs';
 
 export const DREMPEL = 0.05; // binnen 5% van het goedkoopste = goed
 export const MIN_KANDIDATEN = 3; // zo veel vergelijkbare producten (zonder de aanbieding zelf) nodig voor een echte vergelijking
@@ -69,7 +69,8 @@ export function beoordeel(winkels, vandaag = vandaagNL()) {
         const c = { winkel: w.winkel, id: p.id, titel: p.titel, merk: p.merk ?? null, huismerk: !!p.huismerk, online: !!p.online,
           prijsPerEenheid: p.prijsPerEenheid, eenheid: p.eenheid, aanbieding, [BRON]: p };
         if (!isOverig(p.categorie) && (p.eenheid !== 'stuk' || stukCategorie(fam))) voeg(perCat, sleutel(p), c);
-        if (fam && (p.eenheid !== 'stuk' || STUK_FAMILIES.has(fam))) voeg(perFam, fam + '|' + p.eenheid, c);
+        const soort = fam ? soortVan(p, fam) : null;
+        if (fam && soort !== null && (p.eenheid !== 'stuk' || STUK_FAMILIES.has(fam))) voeg(perFam, `${fam}|${soort}|${p.eenheid}`, c);
       }
     }
   }
@@ -83,10 +84,11 @@ export function beoordeel(winkels, vandaag = vandaagNL()) {
       if (!p || typeof p.titel !== 'string' || !geldig(p.prijs) || verlopen(p, vandaag) || geenKorting(p)) continue;
       const fam = familieVan(p);
       const basis = { ...p, winkel: w.winkel, oordeel: 'onbekend', alternatief: null, besparing: 0, familie: familieNaam(fam), vergelijking: null };
-      if (p.eenheid && geldig(p.prijsPerEenheid) && (p.eenheid !== 'stuk' || stukCategorie(fam))) {
+      if (!p.geenOordeel && p.eenheid && geldig(p.prijsPerEenheid) && (p.eenheid !== 'stuk' || stukCategorie(fam))) {
         const plausibel = (l, grens) => (l ? l.filter((c) => c.prijsPerEenheid >= p.prijsPerEenheid * grens) : null);
         let lijst = isOverig(p.categorie) ? null : plausibel(perCat.get(sleutel(p)), MIN_VERHOUDING), soort = 'categorie';
-        if (!lijst || !genoeg(p, w.winkel, lijst)) { lijst = fam && !GEEN_TERUGVAL.has(fam) ? plausibel(perFam.get(fam + '|' + p.eenheid), MIN_VERHOUDING_FAMILIE) : null; soort = 'familie'; }
+        if (!lijst || !genoeg(p, w.winkel, lijst)) { const s = fam && !GEEN_TERUGVAL.has(fam) ? soortVan(p, fam) : null;
+          lijst = s !== null ? plausibel(perFam.get(`${fam}|${s}|${p.eenheid}`), MIN_VERHOUDING_FAMILIE) : null; soort = 'familie'; }
         if (lijst && genoeg(p, w.winkel, lijst)) {
           let alt = lijst.find((c) => !isZelf(c, w.winkel, p));
           // Een winkelaanbieding krijgt bij voorkeur een alternatief dat ook in de winkel ligt (online heeft bezorgkosten/minimum);

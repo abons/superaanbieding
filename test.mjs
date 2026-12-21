@@ -9,7 +9,7 @@ import { kiesInvoer, categorie as boonsCategorie, deler as boonsDeler, geldtVand
 import { maakProduct as maakLidlProduct } from './winkels/lidl.mjs';
 import { isGratisCadeauZonderKorting } from './winkels/jumbo.mjs';
 import { maakProduct as maakAhProduct } from './winkels/ah.mjs';
-import { familieVan, familieNaam } from './familie.mjs';
+import { familieVan, familieNaam, soortVan } from './familie.mjs';
 
 const p = (o) => ({ id: 'x', titel: 't', merk: null, huismerk: false, categorie: 'Cola', eenheid: 'l', prijs: 1, prijsPerEenheid: 1, ...o });
 const w = (winkel, aanbiedingen, referentie = []) => ({ winkel, naam: winkel, aanbiedingen, referentie });
@@ -355,5 +355,16 @@ assert.equal(boonsCategorie('Mousserende wijnen of champagne'), 'Wijn'); assert.
 assert.equal(geldtVandaag({ geldigVan: '2026-12-23' }, '2026-12-22'), false); assert.equal(geldtVandaag({ geldigVan: '2026-12-23' }, '2026-12-23'), true);
 assert.equal(geldtVandaag({ geldigTot: '2026-12-26' }, '2026-12-27'), false); assert.equal(geldtVandaag({}, '2026-12-22'), true);
 assert.equal(boonsCategorie('Truffelpaté of appel-spekpaté'), 'Pate'); assert.equal(boonsCategorie('Alle Duvel of La Chouffe'), 'Bier');
+
+// Familie-terugval alleen binnen dezelfde soort; een folderregel zonder actie en oude prijs krijgt geen oordeel.
+assert.equal(soortVan({ titel: 'Jumbo Filet Americain Naturel' }, 'vleeswaren'), 'americain'); assert.equal(soortVan({ titel: 'Vocking Leverworst' }, 'vleeswaren'), 'leverworst');
+assert.equal(soortVan({ titel: 'Jumbo Mango 190 g' }, 'fruit'), 'mango'); assert.equal(soortVan({ titel: 'Perssinaasappelen' }, 'fruit'), 'sinaasappel');
+assert.equal(soortVan({ titel: 'Iets onbekends' }, 'fruit'), null); assert.equal(soortVan({ titel: 'Merlot' }, 'wijn'), '');
+assert.equal(boonsCategorie('Westland saladeschotel luxe ei, rundvlees of zalm'), 'Salades');
+{
+  const cola = (id, extra) => ({ id, titel: 'Cola ' + id, merk: id, categorie: 'Cola regular', eenheid: 'l', prijs: 1, prijsPerEenheid: 1, ...extra });
+  const uit = beoordeel([{ winkel: 'x', aanbiedingen: [cola('a', { geenOordeel: true })], referentie: [cola('b'), cola('c'), cola('d')] }]);
+  assert.equal(uit[0].oordeel, 'onbekend');
+}
 
 console.log('test.mjs: alles ok');

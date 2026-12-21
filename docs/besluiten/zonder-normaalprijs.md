@@ -7,3 +7,6 @@ Besluit: niet filteren, alleen documenteren (`docs/contract.md`, test in `test.m
 - Oordeelverdeling van de 256: 160 onbekend, 47 huismerk-goedkoper, 33 merk-goedkoper, 12 beste, 4 goed; niet afwijkend van de rest.
 - Prijs blijft dus de enige bron; wie hier later op wil filteren, doet dat op `mechanisme` of per winkel, niet op ontbrekende `normaalPrijs`.
 - Pro/debunk-subagents konden niet starten (limiet gelijktijdige subagents); besluit op eigen onderzoek.
+
+**Aanvulling 2026-12-21 (gebruiker), alleen Boon's:** regels zonder actie én zonder `normaalPrijs` (31 van 163 in het W52-kerstmagazine)
+blijven zichtbaar maar krijgen geen oordeel (`geenOordeel` uit `winkels/boons.mjs`). Andere winkels ongewijzigd.

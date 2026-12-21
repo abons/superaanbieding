@@ -6,3 +6,6 @@ terugval, altijd op dezelfde eenheid; "goed" alleen binnen 5% van het goedkoopst
 andere winkel of ander merk (alle huismerken van één winkel tellen als één merk); anders "geen goede vergelijking".
 Verdeling van 7466 aanbiedingen: goed 917 -> 452, onbekend 173 -> 1805. Bekende zwakte: grove families (kip: filet naast
 bouten, vla naast pudding).
+
+**Aanvulling 2026-12-21:** de terugval vergelijkt in brede families alleen dezelfde soort (`SOORTEN` in `familie.mjs`): zalm kreeg een
+saladeschotel aangeraden, filet americain leverworst, varkenshaas marshmallows. Liever geen oordeel dan een onzin-alternatief.

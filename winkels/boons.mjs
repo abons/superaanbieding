@@ -64,9 +64,9 @@ const CATS = [
   [/druiven/i, 'Druiven'], [/\bappels\b/i, 'Appels'], [/stoofperen|handperen|doyenne/i, 'Peren'], [/kiwi|aardbei/i, 'Fruit'],
   [/aardappel/i, 'Aardappelen'], [/frites/i, 'Diepvries aardappelproducten'], [/paprika/i, 'Paprika'],
   [/rundergehakt/i, 'Rundergehakt'], [/riblappen/i, 'Rundvlees'], [/kippenbouten|drumsticks/i, 'Kipdelen'],
-  [/schnitzel/i, 'Schnitzel'], [/zalm|makreel/i, 'Vis (gerookt)'], [/^(?!.*salade).*tonijn/i, 'Vis (blik)'], [/worst|saucijzen/i, 'Worst'],
+  [/schnitzel/i, 'Schnitzel'], [/^(?!.*salade).*(zalm|makreel)/i, 'Vis (gerookt)'], [/^(?!.*salade).*tonijn/i, 'Vis (blik)'], [/worst|saucijzen/i, 'Worst'],
   [/gehaktbal/i, 'Gehaktballen'], [/pasham|ontbijtspek|zeeuws spek|metworst|rosbief|kipfilet.*(italiaans|uiengehakt)/i, 'Vleeswaren'],
-  [/pat[eé]/i, 'Pate'], [/salades?$|lunchsalade/i, 'Salades'], [/mieschotel|rijstschotel|italiaanse maaltijden|verspakket/i, 'Maaltijden'],
+  [/pat[eé]/i, 'Pate'], [/salades?$|lunchsalade|saladeschotel/i, 'Salades'], [/mieschotel|rijstschotel|italiaanse maaltijden|verspakket/i, 'Maaltijden'],
   [/geraspte.*kaas|geraspte jonge goudse/i, 'Geraspte kaas'], [/feta|plakken kaas|spanish cheese|\bbrie\b/i, 'Kaas'],
   [/yoghurt|vla$/i, 'Yoghurt'], [/kwark/i, 'Kwark'], [/alpro/i, 'Plantaardige drink'], [/becel/i, 'Margarine'],
   [/pizza/i, 'Pizza'], [/loempia|snacks/i, 'Snacks (diepvries)'], [/\bsap(pen)?\b|smoothie/i, 'Vers sap en smoothies'],
@@ -135,6 +135,8 @@ function main() {
       mechanisme: p.actie || null,
       geldigTot: p.geldigTot || inv.geldigTot || null,
       afbeelding: null,
+      // Folderregel zonder actie en zonder oude prijs (kerstmagazine): niet te onderscheiden van een gewone prijs, dus geen oordeel.
+      ...(!p.actie && !normaalPerStuk ? { geenOordeel: true } : {}),
     });
   });
   const uit = { winkel: 'boons', naam: "Boon's Markt", gemaakt: new Date().toISOString(), ...(kapotWaarschuwing ? { waarschuwing: kapotWaarschuwing } : {}), aanbiedingen, referentie: [] };

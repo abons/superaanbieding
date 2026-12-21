@@ -66,6 +66,8 @@ Regel (`beoordeel` in `vergelijk.mjs`, families in `familie.mjs`): vergelijk `pr
    (`geldigTot` < vandaag, Nederlandse tijd) en aanbiedingen met `prijs` >= `normaalPrijs` (geen echte korting); die krijgen zelf ook geen oordeel.
    Eerste keus: dezelfde winkelcategorie; categorie leeg, 'Overig' of 'Overige ...' doet alleen via de familie mee.
    De familie-terugval staat uit voor families in `GEEN_TERUGVAL` (`familie.mjs`, nu alleen kruiden: kervel tegen zwarte peper gaf onzin).
+   In brede families (vlees, fruit, groente, kaas, vis, soep, salades, ...: `SOORTEN` in `familie.mjs`) telt in de terugval alleen dezelfde
+   **soort** (mango tegen mango, filet americain niet tegen leverworst); geen herkende soort = geen familie-vergelijking.
    Een collector slaat één falende referentie-categorie over (waarschuwing in het bestand) maar faalt bij meer dan max(1, 25%) mislukte
    categorieën (Jumbo: 10%, een hoofdcategorie is een heel schap), zodat het vorige bestand blijft staan.
    `pagina.html` laat uit een oude cache aanbiedingen met `geldigTot` < vandaag weg en meldt dat in de offline-balk.
@@ -77,6 +79,7 @@ Regel (`beoordeel` in `vergelijk.mjs`, families in `familie.mjs`): vergelijk `pr
    goedkoopste (de pagina sorteert `beste` boven `goed`); anders `huismerk-goedkoper` als het goedkoopste
    een huismerk is, anders `merk-goedkoper` (met `alternatief` en `besparing` = euro per kg/l verschil). `onbekend` (pagina: 'Geen goede
    vergelijking', `vergelijking: null`) zonder eenheidsprijs of zonder genoeg vergelijking; `beste` en `goed` hebben nooit een alternatief.
+   Een product met `geenOordeel: true` (Boon's-folderregel zonder actie en zonder oude prijs) is altijd `onbekend`, maar telt wel als kandidaat.
 4. Eenheid `stuk` wordt alleen vergeleken waar dat zinvol is: over de hele familie bij brood, broodjes en eieren, en bij groente en fruit
    alleen binnen dezelfde winkelcategorie (ananas is geen banaan); een half brood is een eigen familie.
    Brood per kg (Dirk 500 g, Boons ca. 600 g) en per stuk (gewicht onbekend, 400-800 g) worden bewust niet omgerekend naar elkaar (besluit 2026-10-11): een aangenomen standaardgewicht zou een verzonnen prijs per kg geven.

@@ -128,6 +128,54 @@ export const STUK_CATEGORIE_FAMILIES = new Set(['groente', 'fruit']);
 // Families waar de familie-terugval onzin geeft (kervel tegen zwarte peper, Aromat tegen MSG): alleen vergelijken binnen de winkelcategorie.
 export const GEEN_TERUGVAL = new Set(['kruiden']);
 
+// Te brede families voor de familie-terugval: daar telt alleen dezelfde SOORT (mango tegen mango, niet tegen banaan; filet americain
+// niet tegen leverworst). Geen herkende soort in de titel = geen familie-vergelijking. Eerste treffer wint, dus specifiek eerst.
+const S = (paren) => paren.map(([naam, re]) => [naam, new RegExp(re)]);
+const VLEES = S([['americain', 'americain'], ['tartaar', 'tartaar|tartare'], ['rookvlees', 'rookvlees'], ['leverworst', 'leverworst'],
+  ['pate', '\\bpate'], ['salami', 'salami|cervelaat'], ['rollade', 'rollade'], ['shoarma', 'shoarma|kebab|gyros|doner'], ['schnitzel', 'schnitzel|cordon bleu'],
+  ['sate', '\\bsate|spies|spiesje'], ['slavink', 'slavink'], ['burger', 'burger'], ['biefstuk', 'biefstuk|\\bsteak'], ['ossenhaas', 'ossenhaas'],
+  ['gehaktbal', 'gehaktbal|balletjes'], ['gehakt', 'gehakt'], ['karbonade', 'karbonade'], ['speklap', 'speklap'], ['varkenshaas', 'varkenshaas'],
+  ['worst', 'worst\\b|worstjes'], ['spek', '\\bspek|bacon'], ['ham', '\\b\\w*ham\\b'], ['reepjes', 'reepjes|blokjes'], ['wings', 'wings|drumstick|bout'],
+  ['kipfilet', 'filet']]);
+const SOORTEN = {
+  'vleeswaren': VLEES, 'rundvlees': VLEES, 'varkensvlees': VLEES, 'gehakt': VLEES, 'kip': VLEES, 'kip-bereid': VLEES, 'worst': VLEES,
+  'fruit': S([['rollade', 'rollade'], ['appelmoes', 'appelmoes|compote|fruitpuree'], ['sinaasappel', 'sinaasappel'], ['mandarijn', 'mandarijn|clementine'], ['citroen', 'citroen|limoen'],
+    ['appel', '\\bappel|appeltjes|elstar|jonagold'], ['peer', '\\bpeer|peren'], ['banaan', 'banaan|bananen'], ['mango', 'mango'], ['ananas', 'ananas'], ['druif', 'druif|druiven'],
+    ['meloen', 'meloen'], ['aardbei', 'aardbei'], ['bes', 'bessen|frambo|bramen'], ['kiwi', 'kiwi'], ['avocado', 'avocado']]),
+  'groente': S([['noten', 'noten|nootjes|pinda'], ['soeppakket', 'soep'], ['stamppot', 'hutspot|stamppot|boerenkool|zuurkool'], ['broccoli', 'broccoli|bimi'], ['bloemkool', 'bloemkool'], ['champignon', 'champignon|paddenstoel'],
+    ['sla', '\\bsla\\b|bladsla|veldsla|rucola|ijsbergsla'], ['spinazie', 'spinazie'], ['witlof', 'witlof'], ['courgette', 'courgette'], ['pompoen', 'pompoen'], ['paprika', 'paprika'],
+    ['tomaat', 'tomaat|tomaten'], ['komkommer', 'komkommer'], ['prei', '\\bprei'], ['wortel', 'wortel|\\bpeen'], ['boon', 'bonen|boontjes|haricot'], ['ui', '\\bui\\b|uien']]),
+  'aardappel': S([['friet', 'friet|frites'], ['kriel', 'kriel'], ['partjes', 'partjes|wedges|schijfjes'], ['puree', 'puree'], ['aardappel', 'aardappel']]),
+  'kaas': S([['geraspt', 'rasp'], ['cheddar', 'cheddar'], ['mozzarella', 'mozzarella'], ['gouds', 'gouds|gouda|\\bjonge?\\b|belegen|\\boude?\\b|overjarig|48\\+']]),
+  'kaas-zacht': S([['brie', '\\bbrie\\b'], ['camembert', 'camembert'], ['smeerkaas', 'smeerkaas|zuivelspread|roomkaas|cream cheese'], ['blauw', 'blauw|bleu|blue'], ['feta', 'feta'], ['mozzarella', 'mozzarella'], ['geit', 'geit']]),
+  'soep': S([['bouillon', 'bouillon'], ['pakket', 'pakket'], ['vers', 'verse|pureersoep'], ['soep', 'soep']]),
+  'salades': S([['maaltijd', 'maaltijdsalade|\\bm\\b'], ['smeer', 'salade|slaatje|schotel']]),
+  'vis': S([['salade', 'salade'], ['burger', 'burger'], ['gerookt', 'gerookt'], ['garnaal', 'garnaal|garnalen'], ['zalm', 'zalm'], ['makreel', 'makreel'], ['haring', 'haring'], ['tonijn', 'tonijn'], ['kabeljauw', 'kabeljauw'], ['pangasius', 'pangasius'],
+    ['kibbeling', 'kibbeling|lekkerbek'], ['vissticks', 'vissticks'], ['mossel', 'mossel']]),
+  'beleg': S([['hummus', 'hummus'], ['pindakaas', 'pindakaas'], ['jam', '\\bjam\\b|confiture|fruitspread'], ['honing', 'honing'], ['hagelslag', 'hagelslag|vlokken'], ['pasta', 'chocopasta|hazelnootpasta|chocoladepasta']]),
+  'sauzen': S([['mayonaise', 'mayonaise'], ['ketchup', 'ketchup'], ['knoflook', 'knoflooksaus'], ['mosterd', '^(?!.*ham).*mosterd'], ['satesaus', 'satesaus|pindasaus'], ['cocktail', 'cocktail|whisky'], ['puree', 'tomatenpuree']]),
+  'sauzen-dip': S([['pesto', 'pesto'], ['guacamole', 'guacamole'], ['tzatziki', 'tzatziki|tzaziki'], ['salsa', 'salsa'], ['sambal', 'sambal']]),
+  'beschuit-toast': S([['knackebrod', 'knackebrod'], ['cracker', 'cracker'], ['rijstwafel', 'rijstwafel|maiswafel'], ['beschuit', 'beschuit'], ['toast', 'toast'], ['borrelnoot', 'katjang|pepita|japanse|krokantjes|borrelzoutjes']]),
+  'koek': S([['digestive', 'digestive'], ['stroopwafel', 'stroopwafel'], ['speculaas', 'speculaas'], ['sprits', 'sprits'], ['cake', 'cake|tulband'], ['taart', 'taart|vlaai'], ['deeg', 'deeg'], ['stol', 'stol\\b']]),
+  'koffie': S([['koffiemelk', 'koffiemelk'], ['pads', 'pads'], ['cups', 'cups|capsules'], ['bonen', 'bonen'], ['filter', 'filterkoffie|snelfilter'], ['oplos', 'oplos']]),
+  'melk': S([['slagroom', 'slagroom'], ['boter', 'boter'], ['karnemelk', 'karnemelk'], ['chocomel', 'choco'], ['melk', 'melk']]),
+  'haarverzorging': S([['shampoo', 'shampoo'], ['conditioner', 'conditioner'], ['masker', 'masker'], ['styling', 'wax|clay|paste|\\bgel\\b'], ['haarlak', 'haarlak|haarspray']]),
+  'wasmiddel': S([['geur', 'geurbooster|wasparfum'], ['verzachter', 'verzachter'], ['wasmiddel', 'wasmiddel|waspods|waspoeder|capsules']]),
+  'schoonmaak': S([['toiletblok', 'toiletblok|ambi pur'], ['allesreiniger', 'allesreiniger'], ['toiletreiniger', 'toiletgel|toiletreiniger|wc'], ['schimmel', 'schimmel']]),
+  'borrelsnacks': S([['kroket', 'kroket'], ['bitterbal', 'bitterbal'], ['frikandel', 'frikandel'], ['loempia', 'loempia'], ['kaassouffle', 'kaassouffle']]),
+  'vega': S([['burger', 'burger'], ['schnitzel', 'schnitzel'], ['gehakt', 'gehakt'], ['dip', 'dip|spread'], ['pesto', 'pesto'], ['tofu', 'tofu']]),
+  'olie-azijn': S([['olijfolie', 'olijfolie|olio'], ['zonnebloem', 'zonnebloem'], ['azijn', 'azijn']]),
+  'pickles': S([['olijf', 'olijf|olijven'], ['augurk', 'augurk']]),
+};
+// -> '' (familie heeft geen soorten: hele familie vergelijkbaar), de soortnaam, of null (soort onbekend: niet vergelijken).
+export function soortVan(p, fam) {
+  const lijst = SOORTEN[fam];
+  if (!lijst) return '';
+  const t = strip(p?.titel);
+  if (/quiche/.test(t)) return 'quiche';
+  return lijst.find(([, re]) => re.test(t))?.[0] ?? null;
+}
+
 const cache = new Map();
 // -> familienaam of null (grabbelbakken en onduidelijke categorieen krijgen geen familie)
 export function familieVan(p) {

@@ -18,8 +18,5 @@ supermarkt, familie en oordeel. Stand: AH, Jumbo, Aldi en Lidl werken, Dirk en B
 ## Openstaand
 
 - Boon's-categorieën (`CATS` in `winkels/boons.mjs`): W52 nog 50 van 158 'Overig', vooral vlees, kaas, fruit en groente. Die bewust niet grof indelen: binnen zo'n categorie raadt `vergelijk.mjs` gehakt aan bij biefstuk. Kan pas met fijnere categorieën (of families).
-- Deelfamilies (2026-10-11, `familie.mjs`) zijn nog grof: Knorr-sauzen tegenover pastasaus, plantaardige plakken en `kaas-snack`-regels (gewone `blokjes` zijn dichter bij plakken dan bij hapjes) niet op echte data nagelopen; steekproeven op `vergelijking: "familie"` herhalen, na een verse `node vergelijk.mjs`. W52 (2026-12-21) toont onzin-alternatieven: gerookte zalm(tartaar) -> saladeschotel ei/rund/zalm, rosbief -> schouderham.
-- Boon's-aanbiedingen zonder `normaalPrijs` én zonder mechanisme zijn niet te onderscheiden van een gewone prijs en kunnen toch `beste`/`huismerk-goedkoper` krijgen (`docs/besluiten/zonder-normaalprijs.md`): filteren op mechanisme of per winkel overwegen. W52: 31 van 163 regels zonder actie en zonder normaalprijs.
+- Familie-terugval (2026-12-21, `SOORTEN` in `familie.mjs`): nog niet op soort nagelopen zijn wijn, bier, koek en sauzen; binnen kip-bereid wint "Gehakt cordon bleu" van elke kipschnitzel. Steekproef op `vergelijking: "familie"` herhalen na verse data.
 - Een mislukte referentie-categorie geeft een waarschuwing, maar `vergelijk.mjs` weet niet welke ontbreekt (vals `beste`/`goed` mogelijk); producten uit het vorige `data/<winkel>.json` hergebruiken is de betere oplossing.
-- Online-multipacks: "N flessen" wijn zonder volume-voordeel blijft `stuk`; N x 0,75 l overwegen. 45 groente/fruit-aanbiedingen met "N-pack" verloren hun stukprijs (pakmaat onbekend).
-- Plus ontbreekt bewust (besluit 2026-10-11, `docs/bronnen.md`); nog niet onderzocht: folder-aggregators (folderz.nl) voor Plus. Heroverwegen bij een open feed of toestemming.
