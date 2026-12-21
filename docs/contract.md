@@ -94,7 +94,7 @@ de vooraf gemaakte `.gz` als de browser gzip accepteert. Filters (onthouden in l
 - kanaal: keuzelijst Winkel en online / In de winkel / Alleen online (op `online`);
 - familie: dropdown met aantallen, die passen bij de andere filters.
 
-Sorteren: standaard grootste `besparing`, bij gelijke besparing beste, goed, huis-/merk-goedkoper, onbekend, dan titel. Of op laagste
+Sorteren: standaard grootste besparing per verpakking (`besparing * prijs / prijsPerEenheid`, door de pagina berekend), bij gelijke besparing beste, goed, huis-/merk-goedkoper, onbekend, dan titel. Of op laagste
 prijs per kg/l (per eenheid gegroepeerd: kg, l, stuk; aanbiedingen zonder eenheidsprijs onderaan). De lijst toont 60 kaarten per keer ('Toon meer').
 
 ### `build/aanbiedingen.json` (compacte vorm voor de pagina)

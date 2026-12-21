@@ -6,6 +6,10 @@
 // Invoerformaat per product: { pagina, titel, merk, inhoud, gewichtGram|volumeMl (per stuk/eenheid waarop de sticker slaat),
 //   actie, prijs (stickerprijs voor prijsGeldtVoor), prijsGeldtVoor, normaalPrijs (voor dezelfde hoeveelheid), zeker, opmerking }.
 // Effectieve prijs per stuk: '<a>+<b> gratis' -> prijs/(a+b) (1+1 -> /2, 2+1 -> /3, 3+1 -> /4 ...), '2e halve prijs' -> /2, '<n> voor X' -> /n.
+// Optioneel per regel geldigVan / geldigTot (jjjj-mm-dd): 'vanaf woensdag' of een zaterdagknaller. Buiten die dagen wordt de regel
+// overgeslagen; zonder deze velden geldt de folderweek.
+// Inhoudsbereik (450/500 ml, 28-185 g): neem de maat van het prijsvoorbeeld; is die er niet, laat gewichtGram/volumeMl weg (dan 'stuk').
+// Kies nooit zelf een uiterste.
 // normaalPrijs wordt door dezelfde deler gedeeld (hij geldt voor dezelfde hoeveelheid). Onzeker of zonder prijs: overgeslagen.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -50,6 +54,9 @@ export function deler(actie, geldtVoor) {
   return 1;
 }
 
+// Geldt de regel vandaag? Alleen voor regels met eigen dagen; de folderweek zelf wordt in main() gecontroleerd.
+export const geldtVandaag = (p, vandaag) => !(p.geldigVan && p.geldigVan > vandaag) && !(p.geldigTot && p.geldigTot < vandaag);
+
 // Categorie uit de titel; eerste treffer wint. Namen zoveel mogelijk zoals AH/Dirk ze gebruiken.
 const CATS = [
   // Specifiek eerst: anders pakt 'aardbei' een toetje, 'snacks' dierenvoeding en 'dove' een gemengd verzorgingsblok.
@@ -59,7 +66,7 @@ const CATS = [
   [/rundergehakt/i, 'Rundergehakt'], [/riblappen/i, 'Rundvlees'], [/kippenbouten|drumsticks/i, 'Kipdelen'],
   [/schnitzel/i, 'Schnitzel'], [/zalm|makreel/i, 'Vis (gerookt)'], [/^(?!.*salade).*tonijn/i, 'Vis (blik)'], [/worst|saucijzen/i, 'Worst'],
   [/gehaktbal/i, 'Gehaktballen'], [/pasham|ontbijtspek|zeeuws spek|metworst|rosbief|kipfilet.*(italiaans|uiengehakt)/i, 'Vleeswaren'],
-  [/pate/i, 'Pate'], [/salades?$|lunchsalade/i, 'Salades'], [/mieschotel|rijstschotel|italiaanse maaltijden|verspakket/i, 'Maaltijden'],
+  [/pat[eé]/i, 'Pate'], [/salades?$|lunchsalade/i, 'Salades'], [/mieschotel|rijstschotel|italiaanse maaltijden|verspakket/i, 'Maaltijden'],
   [/geraspte.*kaas|geraspte jonge goudse/i, 'Geraspte kaas'], [/feta|plakken kaas|spanish cheese|\bbrie\b/i, 'Kaas'],
   [/yoghurt|vla$/i, 'Yoghurt'], [/kwark/i, 'Kwark'], [/alpro/i, 'Plantaardige drink'], [/becel/i, 'Margarine'],
   [/pizza/i, 'Pizza'], [/loempia|snacks/i, 'Snacks (diepvries)'], [/\bsap(pen)?\b|smoothie/i, 'Vers sap en smoothies'],
@@ -73,6 +80,17 @@ const CATS = [
   [/(?<!honing-)mosterd|friteslijn|saus|ramen/i, 'Sauzen en maaltijdmakers'], [/kokosmelk|bouillon|vermicelli|soepstengels/i, 'Kruidenierswaren'],
   [/roomkaas/i, 'Roomkaas'], [/toiletpapier/i, 'Toiletpapier'], [/vaatwas/i, 'Vaatwastabletten'], [/ambi pur/i, 'Toiletblokken'],
   [/felix/i, 'Kattenvoer'], [/dove|rexona/i, 'Deodorant'], [/libresse|tena|yoni/i, 'Damesverzorging'], [/conditioner|shampoo/i, 'Haarverzorging'],
+  // Aanvulling W52: achteraan, dus alleen voor titels die hierboven niets raken. Bewust niet voor vlees, kaas, fruit en groente:
+  // binnen zo'n categorie raadt vergelijk.mjs gehakt aan bij biefstuk en smeerkaas bij Grana Padano.
+  [/moscato|zinfandel|chardonnay|verdejo|pinot grigio|primitivo|negroamaro|appassimento|millesimato|skiller|castillo de|\boffley port\b/i, 'Wijn'],
+  [/leffe|hoegaarden|karmeliet|duvel|chouffe|\btripel\b|traditional blond/i, 'Bier'],
+  [/bacardi|jack daniel|licor 43|baileys|campari|grand marnier|limoncello/i, 'Gedistilleerd'],
+  [/croissant|feeststol|\btimpen\b|kersttaart|tompouc|cupcake|sterkoek|feestcake|pencees|schnitte|vlaai|kerststaaf|kerstboom|focaccia|wittebollen/i, 'Brood en gebak'],
+  [/roomijs|ijsjes|\bijs\b/i, 'IJs'],
+  [/croquetten|kroketten|bitterballen/i, 'Snacks (diepvries)'],
+  [/soep in zak/i, 'Soep'], [/koffiepads/i, 'Koffiepads'], [/melvita|agavesiroop/i, 'Broodbeleg'],
+  [/kleenex|keukenpapier/i, 'Keukenpapier'], [/\bariel\b|\blenor\b/i, 'Wasmiddel'], [/allesreiniger/i, 'Allesreiniger'],
+  [/afwasmiddel/i, 'Afwasmiddelen'], [/air wick|luchtverfrisser/i, 'Luchtverfrisser'],
 ];
 export const categorie = t => (CATS.find(([re]) => re.test(t)) || [0, 'Overig'])[1];
 
@@ -89,10 +107,11 @@ function main() {
     return;
   }
   const aanbiedingen = [];
-  const overgeslagen = { onzeker: 0, zonderPrijs: 0 };
+  const overgeslagen = { onzeker: 0, zonderPrijs: 0, andereDag: 0 };
   inv.producten.forEach((p, i) => {
     if (p.zeker === false) { overgeslagen.onzeker++; return; }
     if (!(p.prijs > 0)) { overgeslagen.zonderPrijs++; return; }
+    if (!geldtVandaag(p, vandaag)) { overgeslagen.andereDag++; return; }
     const n = deler(p.actie, p.prijsGeldtVoor);
     const perStuk = p.prijs / n;
     const normaalPerStuk = p.normaalPrijs > 0 ? p.normaalPrijs / n : null;
@@ -114,7 +133,7 @@ function main() {
       prijsPerEenheid: r2(perStuk / hoeveel),
       normaalPerEenheid: normaalPerStuk ? r2(normaalPerStuk / hoeveel) : null,
       mechanisme: p.actie || null,
-      geldigTot: inv.geldigTot || null,
+      geldigTot: p.geldigTot || inv.geldigTot || null,
       afbeelding: null,
     });
   });
@@ -122,7 +141,7 @@ function main() {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'boons.json'), JSON.stringify(uit, null, 1));
   if (kapotWaarschuwing) console.log('WAARSCHUWING: ' + kapotWaarschuwing);
-  console.log(`boons: ${aanbiedingen.length} aanbiedingen uit ${path.basename(bestand)} (${inv.producten.length} regels; overgeslagen: ${overgeslagen.onzeker} onzeker, ${overgeslagen.zonderPrijs} zonder prijs)`);
+  console.log(`boons: ${aanbiedingen.length} aanbiedingen uit ${path.basename(bestand)} (${inv.producten.length} regels; overgeslagen: ${overgeslagen.onzeker} onzeker, ${overgeslagen.zonderPrijs} zonder prijs, ${overgeslagen.andereDag} niet vandaag geldig)`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

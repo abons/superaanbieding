@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beoordeel, inkort, leesWinkels, pakLock, LOCK_STALE_MS, MIN_VERHOUDING, MIN_VERHOUDING_FAMILIE, normEenheid, valideerProducten, FIXTURES_DAG } from './vergelijk.mjs';
-import { kiesInvoer, categorie as boonsCategorie, deler as boonsDeler } from './winkels/boons.mjs';
+import { kiesInvoer, categorie as boonsCategorie, deler as boonsDeler, geldtVandaag } from './winkels/boons.mjs';
 import { maakProduct as maakLidlProduct } from './winkels/lidl.mjs';
 import { isGratisCadeauZonderKorting } from './winkels/jumbo.mjs';
 import { maakProduct as maakAhProduct } from './winkels/ah.mjs';
@@ -350,5 +350,10 @@ assert.deepEqual([lp.prijs, lp.mechanisme], [1.79, '17% korting']);
 
 // W52: 'Mousserende' is geen mousse, trifle is een toetje.
 assert.equal(boonsCategorie('Mousserende wijnen of champagne'), 'Wijn'); assert.equal(boonsCategorie('Smaeckvol trifle aardbei'), 'Toetjes');
+
+// Regel met eigen dagen ('vanaf woensdag', zaterdagknaller).
+assert.equal(geldtVandaag({ geldigVan: '2026-12-23' }, '2026-12-22'), false); assert.equal(geldtVandaag({ geldigVan: '2026-12-23' }, '2026-12-23'), true);
+assert.equal(geldtVandaag({ geldigTot: '2026-12-26' }, '2026-12-27'), false); assert.equal(geldtVandaag({}, '2026-12-22'), true);
+assert.equal(boonsCategorie('Truffelpaté of appel-spekpaté'), 'Pate'); assert.equal(boonsCategorie('Alle Duvel of La Chouffe'), 'Bier');
 
 console.log('test.mjs: alles ok');

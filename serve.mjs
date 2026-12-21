@@ -54,7 +54,10 @@ const draai = (script, args = []) => new Promise((klaar) => {
 
 const VERS_UUR = process.env.SA_VERS_UUR == null ? 6 : Number(process.env.SA_VERS_UUR);
 const FOUT_UUR = 2;
+const PAUZES = 'data/nietvoor.txt'; // geen .json: vergelijk.mjs leest data/*.json als winkelbestand
 const nietVoor = new Map(); // verzamelaar -> tijdstip waarvoor hij na een fout niet opnieuw loopt
+try { for (const [s, t] of JSON.parse(readFileSync(PAUZES, 'utf8'))) nietVoor.set(s, t); } catch {}
+const bewaarPauzes = () => { try { writeFileSync(PAUZES, JSON.stringify([...nietVoor])); } catch (e) { console.error('nietvoor', e.message); } };
 let bezig = false;
 const ververs = async () => {
   if (bezig) return;
@@ -74,6 +77,7 @@ const ververs = async () => {
         if (leeftijd < VERS_UUR * 3600e3) continue;
         const f = await draai(join('winkels', s)); // een winkel die faalt breekt de rest niet
         if (f) { fouten.push(`${s}: ${f}`); nietVoor.set(s, Date.now() + FOUT_UUR * 3600e3); } else nietVoor.delete(s);
+        bewaarPauzes();
       }
     }
     if (fouten.length) writeFileSync('data/laatste-fout.txt', `${new Date().toISOString()}\n${fouten.join('\n')}\n`);
