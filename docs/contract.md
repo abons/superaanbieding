@@ -67,7 +67,7 @@ Regel (`beoordeel` in `vergelijk.mjs`, families in `familie.mjs`): vergelijk `pr
    Eerste keus: dezelfde winkelcategorie; categorie leeg, 'Overig' of 'Overige ...' doet alleen via de familie mee.
    De familie-terugval staat uit voor families in `GEEN_TERUGVAL` (`familie.mjs`, nu alleen kruiden: kervel tegen zwarte peper gaf onzin).
    In brede families (vlees, fruit, groente, kaas, vis, soep, salades, ...: `SOORTEN` in `familie.mjs`) telt in de terugval alleen dezelfde
-   **soort** (mango tegen mango, filet americain niet tegen leverworst); geen herkende soort = geen familie-vergelijking.
+   **soort** (mango tegen mango, filet americain niet tegen leverworst); geen herkende soort = geen familie-vergelijking. Bij vis telt gerookt apart (gerookte zalm niet tegen rauwe zalm of gerookte haring).
    Een collector slaat één falende referentie-categorie over (waarschuwing in het bestand) maar faalt bij meer dan max(1, 25%) mislukte
    categorieën (Jumbo: 10%, een hoofdcategorie is een heel schap), zodat het vorige bestand blijft staan.
    `pagina.html` laat uit een oude cache aanbiedingen met `geldigTot` < vandaag weg en meldt dat in de offline-balk.

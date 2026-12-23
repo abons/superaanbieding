@@ -150,7 +150,7 @@ const SOORTEN = {
   'kaas-zacht': S([['brie', '\\bbrie\\b'], ['camembert', 'camembert'], ['smeerkaas', 'smeerkaas|zuivelspread|roomkaas|cream cheese'], ['blauw', 'blauw|bleu|blue'], ['feta', 'feta'], ['mozzarella', 'mozzarella'], ['geit', 'geit']]),
   'soep': S([['bouillon', 'bouillon'], ['pakket', 'pakket'], ['vers', 'verse|pureersoep'], ['soep', 'soep']]),
   'salades': S([['maaltijd', 'maaltijdsalade|\\bm\\b'], ['smeer', 'salade|slaatje|schotel']]),
-  'vis': S([['salade', 'salade'], ['burger', 'burger'], ['gerookt', 'gerookt'], ['garnaal', 'garnaal|garnalen'], ['zalm', 'zalm'], ['makreel', 'makreel'], ['haring', 'haring'], ['tonijn', 'tonijn'], ['kabeljauw', 'kabeljauw'], ['pangasius', 'pangasius'],
+  'vis': S([['salade', 'salade'], ['burger', 'burger'], ['garnaal', 'garnaal|garnalen'], ['zalm', 'zalm'], ['makreel', 'makreel'], ['haring', 'haring'], ['tonijn', 'tonijn'], ['kabeljauw', 'kabeljauw'], ['pangasius', 'pangasius'],
     ['kibbeling', 'kibbeling|lekkerbek'], ['vissticks', 'vissticks'], ['mossel', 'mossel']]),
   'beleg': S([['hummus', 'hummus'], ['pindakaas', 'pindakaas'], ['jam', '\\bjam\\b|confiture|fruitspread'], ['honing', 'honing'], ['hagelslag', 'hagelslag|vlokken'], ['pasta', 'chocopasta|hazelnootpasta|chocoladepasta']]),
   'sauzen': S([['mayonaise', 'mayonaise'], ['ketchup', 'ketchup'], ['knoflook', 'knoflooksaus'], ['mosterd', '^(?!.*ham).*mosterd'], ['satesaus', 'satesaus|pindasaus'], ['cocktail', 'cocktail|whisky'], ['puree', 'tomatenpuree']]),
@@ -173,7 +173,10 @@ export function soortVan(p, fam) {
   if (!lijst) return '';
   const t = strip(p?.titel);
   if (/quiche/.test(t)) return 'quiche';
-  return lijst.find(([, re]) => re.test(t))?.[0] ?? null;
+  const soort = lijst.find(([, re]) => re.test(t))?.[0] ?? null;
+  // Gerookt is niet rauw, en gerookte zalm is geen gerookte haring.
+  if (fam === 'vis' && soort && soort !== 'salade' && soort !== 'burger' && /gerookt|gravad/.test(t + ' ' + strip(p?.categorie))) return `${soort}-gerookt`;
+  return soort;
 }
 
 const cache = new Map();

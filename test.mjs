@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beoordeel, inkort, leesWinkels, pakLock, LOCK_STALE_MS, MIN_VERHOUDING, MIN_VERHOUDING_FAMILIE, normEenheid, valideerProducten, FIXTURES_DAG } from './vergelijk.mjs';
-import { kiesInvoer, categorie as boonsCategorie, deler as boonsDeler, geldtVandaag } from './winkels/boons.mjs';
+import { kiesInvoer, categorie as boonsCategorie, deler as boonsDeler, geldtVandaag, zonderKorting } from './winkels/boons.mjs';
 import { maakProduct as maakLidlProduct } from './winkels/lidl.mjs';
 import { isGratisCadeauZonderKorting } from './winkels/jumbo.mjs';
 import { maakProduct as maakAhProduct } from './winkels/ah.mjs';
@@ -361,6 +361,10 @@ assert.equal(soortVan({ titel: 'Jumbo Filet Americain Naturel' }, 'vleeswaren'),
 assert.equal(soortVan({ titel: 'Jumbo Mango 190 g' }, 'fruit'), 'mango'); assert.equal(soortVan({ titel: 'Perssinaasappelen' }, 'fruit'), 'sinaasappel');
 assert.equal(soortVan({ titel: 'Iets onbekends' }, 'fruit'), null); assert.equal(soortVan({ titel: 'Merlot' }, 'wijn'), '');
 assert.equal(boonsCategorie('Westland saladeschotel luxe ei, rundvlees of zalm'), 'Salades');
+assert.equal(boonsCategorie('Alle Bonne Maman broodbeleg'), 'Broodbeleg'); assert.equal(boonsCategorie('Daily Chef quiche Lorraine of spinazie geitenkaas'), 'Quiches');
+assert.equal(boonsCategorie('Jongens van de Fant koud gerookte zalmfilet'), 'Gerookte zalm'); assert.equal(boonsCategorie('Zalmfilet met huid'), 'Zalm (vers)');
+assert.equal(soortVan({ titel: 'Jumbo Gerookte Zalm' }, 'vis'), 'zalm-gerookt'); assert.equal(soortVan({ titel: 'Jumbo Haringfilet Gerookt' }, 'vis'), 'haring-gerookt'); assert.equal(soortVan({ titel: 'Zalmfilet met huid' }, 'vis'), 'zalm');
+assert.equal(zonderKorting({ prijs: 1.99, opmerking: 'was 2.69/2.89 (varianten)' }), false); assert.equal(zonderKorting({ prijs: 4.99, opmerking: 'geen actieprijs vermeld' }), true);
 {
   const cola = (id, extra) => ({ id, titel: 'Cola ' + id, merk: id, categorie: 'Cola regular', eenheid: 'l', prijs: 1, prijsPerEenheid: 1, ...extra });
   const uit = beoordeel([{ winkel: 'x', aanbiedingen: [cola('a', { geenOordeel: true })], referentie: [cola('b'), cola('c'), cola('d')] }]);

@@ -17,6 +17,6 @@ supermarkt, familie en oordeel. Stand: AH, Jumbo, Aldi en Lidl werken, Dirk en B
 
 ## Openstaand
 
-- Boon's-categorieën (`CATS` in `winkels/boons.mjs`): W52 nog 50 van 158 'Overig', vooral vlees, kaas, fruit en groente. Die bewust niet grof indelen: binnen zo'n categorie raadt `vergelijk.mjs` gehakt aan bij biefstuk. Kan pas met fijnere categorieën (of families).
+- Boon's-categorieën (`CATS` in `winkels/boons.mjs`): W52 nog 51 van 162 (2026-12-23) 'Overig', vooral vlees, kaas, fruit en groente. Die bewust niet grof indelen: binnen zo'n categorie raadt `vergelijk.mjs` gehakt aan bij biefstuk. Kan pas met fijnere categorieën (of families).
 - Familie-terugval (2026-12-21, `SOORTEN` in `familie.mjs`): nog niet op soort nagelopen zijn wijn, bier, koek en sauzen; binnen kip-bereid wint "Gehakt cordon bleu" van elke kipschnitzel. Steekproef op `vergelijking: "familie"` herhalen na verse data.
 - Een mislukte referentie-categorie geeft een waarschuwing, maar `vergelijk.mjs` weet niet welke ontbreekt (vals `beste`/`goed` mogelijk); producten uit het vorige `data/<winkel>.json` hergebruiken is de betere oplossing.

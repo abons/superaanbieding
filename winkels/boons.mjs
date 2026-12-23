@@ -57,14 +57,16 @@ export function deler(actie, geldtVoor) {
 // Geldt de regel vandaag? Alleen voor regels met eigen dagen; de folderweek zelf wordt in main() gecontroleerd.
 export const geldtVandaag = (p, vandaag) => !(p.geldigVan && p.geldigVan > vandaag) && !(p.geldigTot && p.geldigTot < vandaag);
 
+export const zonderKorting = p => !p.actie && !(p.normaalPrijs > 0) && !/\bwas \d/i.test(p.opmerking || '');
+
 // Categorie uit de titel; eerste treffer wint. Namen zoveel mogelijk zoals AH/Dirk ze gebruiken.
 const CATS = [
   // Specifiek eerst: anders pakt 'aardbei' een toetje, 'snacks' dierenvoeding en 'dove' een gemengd verzorgingsblok.
-  [/sheba/i, 'Kattenvoer'], [/dierenvoeding|rosewood/i, 'Dierenvoeding'], [/rotterdamsche oude|milner|noord waarland/i, 'Kaas'], [/mousse(?!rend)|dessert|trifle/i, 'Toetjes'], [/andr[eé]lon.*axe|shampoo.*douche/i, 'Persoonlijke verzorging'],
+  [/sheba/i, 'Kattenvoer'], [/quiche/i, 'Quiches'], [/dierenvoeding|rosewood/i, 'Dierenvoeding'], [/rotterdamsche oude|milner|noord waarland/i, 'Kaas'], [/mousse(?!rend)|dessert|trifle/i, 'Toetjes'], [/andr[eé]lon.*axe|shampoo.*douche/i, 'Persoonlijke verzorging'],
   [/druiven/i, 'Druiven'], [/\bappels\b/i, 'Appels'], [/stoofperen|handperen|doyenne/i, 'Peren'], [/kiwi|aardbei/i, 'Fruit'],
   [/aardappel/i, 'Aardappelen'], [/frites/i, 'Diepvries aardappelproducten'], [/paprika/i, 'Paprika'],
   [/rundergehakt/i, 'Rundergehakt'], [/riblappen/i, 'Rundvlees'], [/kippenbouten|drumsticks/i, 'Kipdelen'],
-  [/schnitzel/i, 'Schnitzel'], [/^(?!.*salade).*(zalm|makreel)/i, 'Vis (gerookt)'], [/^(?!.*salade).*tonijn/i, 'Vis (blik)'], [/worst|saucijzen/i, 'Worst'],
+  [/schnitzel/i, 'Schnitzel'], [/^(?!.*salade).*(gerookte? .*zalm|zalm.*gerookt|gravad)/i, 'Gerookte zalm'], [/zalm(filet|zijde) met huid/i, 'Zalm (vers)'], [/zalmblokjes/i, "Gourmetmini's vis"], [/^(?!.*salade).*makreel/i, 'Vis (gerookt)'], [/^(?!.*salade).*tonijn/i, 'Vis (blik)'], [/worst|saucijzen/i, 'Worst'],
   [/gehaktbal/i, 'Gehaktballen'], [/pasham|ontbijtspek|zeeuws spek|metworst|rosbief|kipfilet.*(italiaans|uiengehakt)/i, 'Vleeswaren'],
   [/pat[eé]/i, 'Pate'], [/salades?$|lunchsalade|saladeschotel/i, 'Salades'], [/mieschotel|rijstschotel|italiaanse maaltijden|verspakket/i, 'Maaltijden'],
   [/geraspte.*kaas|geraspte jonge goudse/i, 'Geraspte kaas'], [/feta|plakken kaas|spanish cheese|\bbrie\b/i, 'Kaas'],
@@ -73,7 +75,7 @@ const CATS = [
   [/coca-cola|\bcola\b/i, 'Cola regular'], [/gazeuse|fruit shoot|tintelfruit/i, 'Limonade en fruitdrank'], [/energydrink/i, 'Energydrank'],
   [/wijn/i, 'Wijn'], [/merlot|grand sud|stoney creek/i, 'Wijn'], [/amstel|heineken|grolsch|radler|bier/i, 'Bier'],
   [/vodka|jenever|kruidenlikeur|likeur|whisky|gin\b/i, 'Gedistilleerd'], [/koffiecapsules/i, 'Koffiecapsules'], [/thee/i, 'Thee'],
-  [/brood|(^|\s)bollen\b|stolletje|speculaas|donuts|kersencarre|gebakjes|amandeltongen|zebraspritsen/i, 'Brood en gebak'],
+  [/brood(?!beleg)|(^|\s)bollen\b|stolletje|speculaas|donuts|kersencarre|gebakjes|amandeltongen|zebraspritsen/i, 'Brood en gebak'],
   [/soepgroenten|groenten|bloemkool|spinazie|witlof/i, 'Groenten'], [/lunchsalade/i, 'Salades'],
   [/chips|doritos|lay's/i, 'Chips'], [/m&m|maltesers|autodrop|skittles|oldtimers|digestives|verkade|nobo|chocolade/i, 'Snoep en koek'],
   [/kellogg/i, 'Ontbijtgranen'], [/bonne maman|broodbeleg/i, 'Broodbeleg'], [/olie|olio/i, 'Olie'],
@@ -135,8 +137,8 @@ function main() {
       mechanisme: p.actie || null,
       geldigTot: p.geldigTot || inv.geldigTot || null,
       afbeelding: null,
-      // Folderregel zonder actie en zonder oude prijs (kerstmagazine): niet te onderscheiden van een gewone prijs, dus geen oordeel.
-      ...(!p.actie && !normaalPerStuk ? { geenOordeel: true } : {}),
+      // Folderregel zonder actie en zonder oude prijs, ook niet in de opmerking ('was 2.69/2.89' bij varianten): niet te onderscheiden van een gewone prijs, dus geen oordeel.
+      ...(zonderKorting(p) ? { geenOordeel: true } : {}),
     });
   });
   const uit = { winkel: 'boons', naam: "Boon's Markt", gemaakt: new Date().toISOString(), ...(kapotWaarschuwing ? { waarschuwing: kapotWaarschuwing } : {}), aanbiedingen, referentie: [] };

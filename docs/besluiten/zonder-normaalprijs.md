@@ -8,5 +8,5 @@ Besluit: niet filteren, alleen documenteren (`docs/contract.md`, test in `test.m
 - Prijs blijft dus de enige bron; wie hier later op wil filteren, doet dat op `mechanisme` of per winkel, niet op ontbrekende `normaalPrijs`.
 - Pro/debunk-subagents konden niet starten (limiet gelijktijdige subagents); besluit op eigen onderzoek.
 
-**Aanvulling 2026-12-21 (gebruiker), alleen Boon's:** regels zonder actie én zonder `normaalPrijs` (31 van 163 in het W52-kerstmagazine)
+**Aanvulling 2026-12-21 (gebruiker), alleen Boon's:** regels zonder actie, zonder `normaalPrijs` en zonder oude prijs in `opmerking` ('was x/y'; 7 van 163 in het W52-kerstmagazine)
 blijven zichtbaar maar krijgen geen oordeel (`geenOordeel` uit `winkels/boons.mjs`). Andere winkels ongewijzigd.
